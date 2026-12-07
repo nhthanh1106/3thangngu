@@ -563,7 +563,7 @@ print("Q-RAG overall:", json.dumps(rep["overall"], indent=2))
             "- **0-LLM generation:** Encoder-only forward pass từng hop trên 2×T4.\n"
             "- **Thời gian ước tính:** ~2.5 giờ GPU T4 x2."
         ),
-        code_cell("!pip -q install -U grithopper transformers accelerate faiss-cpu"),
+        code_cell("!pip -q install grithopper 'transformers==4.46.3' accelerate faiss-cpu"),
         code_cell(COMMON_SETUP),
         code_cell(LOAD_DATA_CELL),
         code_cell(
