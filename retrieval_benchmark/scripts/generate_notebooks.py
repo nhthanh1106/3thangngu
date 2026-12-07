@@ -91,7 +91,7 @@ def sync_from_kaggle_inputs(rel_subpath: str, dst_dir: Path) -> int:
     k_in = Path("/kaggle/input")
     if not k_in.exists():
         return 0
-    for cand in k_in.glob(f"*/bench_work/{rel_subpath}"):
+    for cand in k_in.glob(f"**/bench_work/{rel_subpath}"):
         if cand.is_dir():
             for f in cand.rglob("*"):
                 if f.is_file():
