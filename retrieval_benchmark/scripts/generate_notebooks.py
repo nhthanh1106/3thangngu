@@ -560,36 +560,64 @@ print("Q-RAG overall:", json.dumps(rep["overall"], indent=2))
         md_cell(
             "# Notebook 03: GRITHopper-7B (EACL 2026) — Decomposition-Free Multi-Hop Dense Retrieval\n"
             "- **Repo & Checkpoint:** `UKPLab/eacl2026-GritHopper` · `UKPLab/GritHopper-7B`\n"
-            "- **0-LLM generation:** Encoder-only forward pass từng hop trên 2×T4.\n"
-            "- **Thời gian ước tính:** ~2.5 giờ GPU T4 x2."
+            "- **0-LLM generation:** Load 4-bit NF4 (~4.5GB VRAM trên T4) chạy encoder-only forward pass từng hop.\n"
+            "- **Thời gian ước tính:** ~30–45 phút GPU T4."
         ),
-        code_cell("!pip -q install grithopper 'transformers==4.46.3' accelerate faiss-cpu"),
+        code_cell("!pip -q install 'transformers==4.46.3' bitsandbytes accelerate faiss-cpu"),
         code_cell(COMMON_SETUP),
         code_cell(LOAD_DATA_CELL),
         code_cell(
             """
+import faiss
 import numpy as np
 import torch
-from grithopper import GritHopper
 from tqdm.auto import tqdm
+from transformers import AutoModel, AutoTokenizer, BitsAndBytesConfig
 
-device = "cuda" if torch.cuda.is_available() else "cpu"
-hopper = GritHopper(model_name_or_path="UKPLab/GritHopper-7B", device=device)
+MODEL_ID = "UKPLab/GritHopper-7B"
+bnb_cfg = BitsAndBytesConfig(
+    load_in_4bit=True,
+    bnb_4bit_quant_type="nf4",
+    bnb_4bit_compute_dtype=torch.float16,
+    bnb_4bit_use_double_quant=True,
+)
+tok = AutoTokenizer.from_pretrained(MODEL_ID, trust_remote_code=True)
+if tok.pad_token is None:
+    tok.pad_token = tok.eos_token
+model = AutoModel.from_pretrained(
+    MODEL_ID,
+    trust_remote_code=True,
+    quantization_config=bnb_cfg,
+    device_map="auto",
+).eval()
+
+
+@torch.no_grad()
+def grit_encode(texts, batch_size=16, max_length=512):
+    all_vecs = []
+    for i in range(0, len(texts), batch_size):
+        batch = texts[i : i + batch_size]
+        enc = tok(batch, padding=True, truncation=True, max_length=max_length, return_tensors="pt").to(model.device)
+        out = model(**enc, is_causal=False)
+        hidden = out.last_hidden_state if hasattr(out, "last_hidden_state") else out[0]
+        mask = enc["attention_mask"].unsqueeze(-1).float()
+        pooled = (hidden * mask).sum(dim=1) / mask.sum(dim=1).clamp(min=1e-6)
+        pooled = torch.nn.functional.normalize(pooled, p=2, dim=-1)
+        all_vecs.append(pooled.cpu().float().numpy())
+    return np.vstack(all_vecs).astype("float32")
+
 
 doc_ids = [d["doc_id"] for d in corpus]
-doc_pairs = [(d["title"], d["text"]) for d in corpus]
-doc_pair_map = dict(zip(doc_ids, doc_pairs))
+doc_texts = [f"<|embed|>\\n{d['title']}. {d['text']}" for d in corpus]
+doc_raw_map = {d["doc_id"]: f"{d['title']}. {d['text']}" for d in corpus}
 
 t0 = time.perf_counter()
-cand_dump = str(WORK_DIR / f"grithopper_{DATASET}_candidates.pkl")
-hopper.load_document_candidates(
-    document_candidates=doc_pairs,
-    device=device,
-    output_directory_candidates_dump=cand_dump,
-)
+doc_embs = grit_encode(doc_texts, batch_size=16, max_length=384)
+index = faiss.IndexFlatIP(doc_embs.shape[1])
+index.add(doc_embs)
 index_sec = time.perf_counter() - t0
 peak_vram = round(torch.cuda.max_memory_allocated() / 1e9, 2) if torch.cuda.is_available() else 0.0
-print(f"GRITHopper-7B encoded {len(doc_ids)} chunks in {index_sec:.1f}s | VRAM={peak_vram} GB")
+print(f"GRITHopper-7B (4-bit) encoded {len(doc_ids)} chunks in {index_sec:.1f}s | VRAM={peak_vram} GB")
 """
         ),
         code_cell(
@@ -598,39 +626,35 @@ out_path = RUNS_DIR / "grithopper_7b" / "predictions.jsonl"
 done = load_completed_qids(out_path)
 buf = []
 MAX_HOPS = 4
+INST = "Given a multi-hop question and previously retrieved passages, retrieve the next relevant passage:"
 
 for q in tqdm(queries, desc="GRITHopper-7B Retrieve"):
     if q["qid"] in done:
         continue
     t_q = time.perf_counter()
-    prev_evidences = []
+    prev_ids = []
     score_map = {}
 
     for hop in range(MAX_HOPS):
-        q_vec = hopper.encode_query(
-            multi_hop_question=q["question"],
-            previous_evidences=prev_evidences if prev_evidences else None,
-            instruction_type="multi-hop",
+        ev_str = "\\n".join(doc_raw_map[d][:400] for d in prev_ids)
+        q_prompt = (
+            f"<|user|>\\n{INST}\\n{q['question']}\\n{ev_str}\\n<|embed|>\\n"
+            if ev_str
+            else f"<|user|>\\n{INST}\\n{q['question']}\\n<|embed|>\\n"
         )
-        # Retrieve top candidates using hopper's candidate embeddings
-        results = hopper.retrieve(query_vector=q_vec, top_k=MAX_K)
+        q_vec = grit_encode([q_prompt], batch_size=1, max_length=512)
+        scores, idxs = index.search(q_vec, MAX_K)
         best_next = None
-        for item in results:
-            # Handle tuple (idx, score) or dict output depending on grithopper version
-            if isinstance(item, dict):
-                idx = int(item.get("index", item.get("doc_idx", 0)))
-                sc = float(item.get("score", 0.0))
-            else:
-                idx, sc = int(item[0]), float(item[1])
-            did = doc_ids[idx]
-            adj = sc * (0.96 ** hop)
+        for idx, sc in zip(idxs[0], scores[0]):
+            did = doc_ids[int(idx)]
+            adj = float(sc) * (0.96 ** hop)
             if did not in score_map or adj > score_map[did]:
                 score_map[did] = adj
-            if best_next is None and doc_pair_map[did] not in prev_evidences:
+            if best_next is None and did not in prev_ids:
                 best_next = did
         if best_next is None:
             break
-        prev_evidences.append(doc_pair_map[best_next])
+        prev_ids.append(best_next)
 
     ranked = sorted(score_map.items(), key=lambda x: -x[1])[:MAX_K]
     lat_ms = (time.perf_counter() - t_q) * 1000.0
