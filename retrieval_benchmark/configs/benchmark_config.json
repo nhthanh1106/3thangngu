@@ -1,0 +1,60 @@
+{
+  "seed": 42,
+  "k_values": [1, 2, 3, 5, 10, 20],
+  "max_retrieve_k": 20,
+  "resume_flush_every": 50,
+  "datasets": {
+    "musique": {
+      "hf_name": "dgslibisey/MuSiQue",
+      "split": "validation",
+      "default_num_samples": 300,
+      "stratify_by": "num_hops",
+      "hop_targets": {
+        "2": 100,
+        "3": 100,
+        "4": 100
+      }
+    },
+    "2wiki": {
+      "hf_name": "framolfese/2WikiMultihopQA",
+      "split": "validation",
+      "default_num_samples": 300,
+      "stratify_by": "question_type"
+    },
+    "hotpotqa": {
+      "hf_name": "hotpotqa/hotpot_qa",
+      "hf_config": "distractor",
+      "split": "validation",
+      "default_num_samples": 300,
+      "stratify_by": "question_type"
+    }
+  },
+  "shared_models": {
+    "dense_embedder": "BAAI/bge-large-en-v1.5",
+    "e5_embedder": "intfloat/e5-base-v2",
+    "reranker": "BAAI/bge-reranker-v2-m3",
+    "offline_extract_llm": "Qwen/Qwen2.5-7B-Instruct-AWQ",
+    "deberta_audit_checkpoint": "fact_grounding_reproduction/checkpoint"
+  },
+  "methods": [
+    "bm25",
+    "bge_large",
+    "hybrid_bge_reranker",
+    "linearrag",
+    "qrag",
+    "grithopper_7b",
+    "hipporag2",
+    "gfm_rag_8m",
+    "g_reasoner_34m",
+    "proprag",
+    "hypergraphrag"
+  ],
+  "drive_layout": {
+    "remote_root": "gdrive:MultiHopRAG_Bench",
+    "datasets_dir": "00_datasets",
+    "shared_indexes_dir": "01_shared_indexes",
+    "branch_indexes_dir": "02_branch_indexes",
+    "runs_dir": "04_runs",
+    "reports_dir": "05_reports"
+  }
+}

@@ -1,0 +1,11 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+.env
+kaggle.json
+rclone.conf
+guide.md
+retrieval_benchmark/data/
+retrieval_benchmark/outputs/
+.ipynb_checkpoints/
