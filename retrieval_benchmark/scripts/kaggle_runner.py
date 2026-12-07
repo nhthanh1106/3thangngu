@@ -64,13 +64,21 @@ def push_notebook(
     dataset_sources: Optional[List[str]] = None,
 ) -> Dict[str, Any]:
     nb_p = Path(notebook_path)
-    text = nb_p.read_text(encoding="utf-8")
-    payload = {
+    json_body = json.loads(nb_p.read_text(encoding="utf-8"))
+    if "cells" in json_body:
+        for cell in json_body["cells"]:
+            if cell.get("cell_type") == "code" and "outputs" in cell:
+                cell["outputs"] = []
+            if "source" in cell and isinstance(cell["source"], list):
+                cell["source"] = "".join(cell["source"])
+    text = json.dumps(json_body)
+    payload: Dict[str, Any] = {
         "slug": f"{username}/{slug}",
         "newTitle": slug,
         "text": text,
         "language": "python",
         "kernelType": "notebook",
+        "kernelExecutionType": "SAVE_AND_RUN_ALL",
         "isPrivate": is_private,
         "enableGpu": enable_gpu,
         "enableTpu": False,
@@ -81,6 +89,8 @@ def push_notebook(
         "modelDataSources": [],
         "categoryIds": [],
     }
+    if enable_gpu:
+        payload["machineShape"] = "NvidiaTeslaT4"
     return _api_request("POST", "kernels/push", payload=payload)
 
 
