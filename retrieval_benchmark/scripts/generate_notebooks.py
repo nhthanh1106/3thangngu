@@ -46,6 +46,7 @@ def make_nb(cells: List[Dict[str, Any]]) -> Dict[str, Any]:
 COMMON_SETUP = """
 import json
 import os
+import shutil
 import subprocess
 import sys
 import time
@@ -53,7 +54,7 @@ from pathlib import Path
 
 # === CONFIG (chỉnh DATASET nếu muốn chạy 2wiki hoặc hotpotqa) ===
 REPO_URL = "https://github.com/nhthanh1106/3thangngu.git"
-REPO_DIR = Path("/kaggle/working/3thangngu")
+REPO_DIR = Path("/tmp/3thangngu")
 WORK_DIR = Path("/kaggle/working/bench_work")
 DATASET = os.environ.get("BENCH_DATASET", "musique")  # musique | 2wiki | hotpotqa
 MAX_K = 20
@@ -83,6 +84,26 @@ RUNS_DIR = WORK_DIR / "04_runs" / DATASET
 DATA_DIR.mkdir(parents=True, exist_ok=True)
 RUNS_DIR.mkdir(parents=True, exist_ok=True)
 
+
+def sync_from_kaggle_inputs(rel_subpath: str, dst_dir: Path) -> int:
+    \"\"\"Copy matching files from any mounted /kaggle/input/*/bench_work/<rel_subpath>.\"\"\"
+    copied = 0
+    k_in = Path("/kaggle/input")
+    if not k_in.exists():
+        return 0
+    for cand in k_in.glob(f"*/bench_work/{rel_subpath}"):
+        if cand.is_dir():
+            for f in cand.rglob("*"):
+                if f.is_file():
+                    rel = f.relative_to(cand)
+                    target = dst_dir / rel
+                    target.parent.mkdir(parents=True, exist_ok=True)
+                    if not target.exists():
+                        shutil.copy2(f, target)
+                        copied += 1
+    return copied
+
+
 # Optional HF_TOKEN from Kaggle Secrets for faster downloads
 try:
     from kaggle_secrets import UserSecretsClient
@@ -96,7 +117,8 @@ print(f"Setup ready | DATASET={DATASET} | DriveSync={drive.enabled}")
 """
 
 LOAD_DATA_CELL = """
-# Pull frozen corpus.jsonl & queries.jsonl from Google Drive (created by Notebook 00)
+# Pull frozen corpus.jsonl & queries.jsonl from mounted Kaggle kernel_sources or Google Drive
+sync_from_kaggle_inputs(f"00_datasets/{DATASET}", DATA_DIR)
 drive.pull(f"00_datasets/{DATASET}", DATA_DIR)
 corpus = read_jsonl(DATA_DIR / "corpus.jsonl")
 queries = read_jsonl(DATA_DIR / "queries.jsonl")
@@ -750,6 +772,8 @@ from sentence_transformers import SentenceTransformer
 from tqdm.auto import tqdm
 
 KG_DIR = WORK_DIR / "02_branch_indexes" / DATASET / "shared_openie_kg"
+KG_DIR.mkdir(parents=True, exist_ok=True)
+sync_from_kaggle_inputs(f"02_branch_indexes/{DATASET}/shared_openie_kg", KG_DIR)
 drive.pull(f"02_branch_indexes/{DATASET}/shared_openie_kg", KG_DIR)
 openie_rows = read_jsonl(KG_DIR / "openie_triples.jsonl")
 openie_meta = json.loads((KG_DIR / "openie_meta.json").read_text()) if (KG_DIR / "openie_meta.json").exists() else {}
@@ -882,6 +906,8 @@ if not GFM_DIR.exists():
 sys.path.insert(0, str(GFM_DIR))
 
 KG_DIR = WORK_DIR / "02_branch_indexes" / DATASET / "shared_openie_kg"
+KG_DIR.mkdir(parents=True, exist_ok=True)
+sync_from_kaggle_inputs(f"02_branch_indexes/{DATASET}/shared_openie_kg", KG_DIR)
 drive.pull(f"02_branch_indexes/{DATASET}/shared_openie_kg", KG_DIR)
 openie_rows = read_jsonl(KG_DIR / "openie_triples.jsonl")
 openie_meta = json.loads((KG_DIR / "openie_meta.json").read_text()) if (KG_DIR / "openie_meta.json").exists() else {}
@@ -1326,7 +1352,8 @@ import pandas as pd
 from retrieval_benchmark.src.eval_retrieval import build_leaderboard_rows, save_leaderboard
 from retrieval_benchmark.src.error_analysis import export_error_analysis
 
-# Pull all run predictions from Google Drive
+# Pull all run predictions from mounted Kaggle kernel_sources or Google Drive
+sync_from_kaggle_inputs(f"04_runs/{DATASET}", RUNS_DIR)
 drive.pull(f"04_runs/{DATASET}", RUNS_DIR)
 pred_files = sorted(RUNS_DIR.glob("*/predictions.jsonl"))
 print(f"Found {len(pred_files)} method runs:", [p.parent.name for p in pred_files])
