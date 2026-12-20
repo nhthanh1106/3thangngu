@@ -1,0 +1,177 @@
+{
+  "schema_version": 1,
+  "evidence_level": "transcribed from Kaggle logs/output UI; not full raw artifact download or independent local rescoring",
+  "metric_units": {
+    "em": "fraction",
+    "f1": "fraction",
+    "ce": "nat per nonpadding gold answer token including EOS",
+    "timing": "seconds"
+  },
+  "musique": {
+    "url": "https://www.kaggle.com/code/hungluongduc/flan-t5-large-musique-final-report-20261218?scriptVersionId=384330257",
+    "version": 384330257,
+    "status": "Successful",
+    "runtime_seconds": 3315.5,
+    "output_files": 103,
+    "worker_returncode": 0,
+    "summary_status": "musique_research_complete",
+    "selected_epoch": 1,
+    "selected_step": 1247,
+    "selection_hash": "1b8ec017ca56b155c46ec25dd7cda01dbda6f1dbeb01f07693603616b3ee2a82",
+    "split": "dev-report",
+    "n": 1204,
+    "target_tokens": 6548,
+    "original": {
+      "em": 0.1553156146179402,
+      "f1": 0.21847838095845254,
+      "nll": 16569.185322058012,
+      "ce": 2.5304192611573018,
+      "eval_wall_seconds": 1215.895690246
+    },
+    "selected": {
+      "em": 0.19102990033222592,
+      "f1": 0.2771714455012774,
+      "nll": 15480.285046731233,
+      "ce": 2.3641241671855884,
+      "eval_wall_seconds": 1236.640708856
+    },
+    "paired_bootstrap": {
+      "replicates": 2000,
+      "seed": 42,
+      "em": {
+        "delta": 0.03571428571428571,
+        "ci95": [
+          0.016611295681063124,
+          0.05564784053156146
+        ]
+      },
+      "f1": {
+        "delta": 0.058693064542824885,
+        "ci95": [
+          0.039813914778249346,
+          0.07869106720579944
+        ]
+      },
+      "ce": {
+        "delta": -0.1662950939717136,
+        "ci95": [
+          -0.22045651942255035,
+          -0.1119515860996112
+        ]
+      }
+    },
+    "training": {
+      "epochs_completed": 3,
+      "updates": 3741,
+      "sample_visits": 59814,
+      "wall_seconds_excluding_model_load": 49183.836093913,
+      "compute_seconds": 48893.34990826501,
+      "input_tokens": 61249536,
+      "target_tokens": 288096,
+      "peak_vram_allocated_bytes": 10831531008,
+      "peak_vram_reserved_bytes": 11127488512,
+      "unique_train_samples": 19938
+    },
+    "artifact_files_observed": [
+      "results/selection.json",
+      "results/campaign_summary.json",
+      "results/comparison/comparison.json",
+      "results/comparison/comparison.png",
+      "results/comparison/examples.jsonl",
+      "results/comparison/metrics.csv",
+      "results/comparison/REPORT.md",
+      "results/delivery/delivery.json",
+      "results/delivery/results.csv",
+      "results/delivery/training_curves.png",
+      "results/delivery/REPORT.md"
+    ],
+    "selected_checkpoint": "checkpoint-step-00001247-20261217T114310Z-fc3f20cc",
+    "model_identity": "1912505394958b63dcfc47725cb49b6eac99f230e66451458c7ac39a29fc4681"
+  },
+  "hotpotqa": {
+    "observed_local": "2026-12-20 04:38",
+    "version": 385168658,
+    "url": "https://www.kaggle.com/code/roberthug/flan-t5-large-hotpotqa-final-report-20261220?scriptVersionId=385168658",
+    "state": "Successful",
+    "runtime_seconds": 8488.3,
+    "files": 104,
+    "campaign": "hotpotqa_research_complete",
+    "entire_research_complete": true,
+    "n": 3703,
+    "target_tokens": 19025,
+    "original": {
+      "em": 0.43046178773967053,
+      "f1": 0.539075609198285,
+      "nll": 22202.321462150445,
+      "ce": 1.167007698404754,
+      "wall_seconds": 3669.663312964
+    },
+    "selected": {
+      "em": 0.5325411828247367,
+      "f1": 0.655781283755508,
+      "nll": 15033.237002377895,
+      "ce": 0.7901832852761048,
+      "ce_seconds": 1615.6749251029514,
+      "generation_seconds": 2065.2884957949873,
+      "wall_seconds": 3690.248030109001
+    },
+    "bootstrap": {
+      "replicates": 2000,
+      "seed": 42,
+      "em": {
+        "delta": 0.10207939508506617,
+        "ci95": [
+          0.08857682959762354,
+          0.11558196057250877
+        ]
+      },
+      "f1": {
+        "delta": 0.11670567455722297,
+        "ci95": [
+          0.10458448194183435,
+          0.1290379724640122
+        ]
+      },
+      "ce": {
+        "delta": -0.37682441312864917,
+        "ci95": [
+          -0.4008280553278601,
+          -0.35312718320535946
+        ]
+      }
+    },
+    "train": {
+      "examples": 90447,
+      "epochs": 1,
+      "steps": 5653,
+      "input_tokens": 91452683,
+      "target_tokens": 428135,
+      "padding_tokens": 1244343,
+      "compute_seconds": 76567.17999627098,
+      "wall_excluding_model_load": 77019.660510872,
+      "peak_allocated": 10879132672,
+      "peak_reserved": 11685330944
+    },
+    "output_UI_verified": [
+      "comparison/comparison.json",
+      "comparison/comparison.png",
+      "comparison/examples.jsonl",
+      "comparison/metrics.csv",
+      "comparison/REPORT.md",
+      "delivery/delivery.json",
+      "delivery/results.csv",
+      "delivery/training_curves.png",
+      "delivery/REPORT.md"
+    ],
+    "evidence_type": "UI observed logs and report, not full raw download",
+    "pending": [
+      "local raw download/checksum/packaging"
+    ],
+    "limitations": [
+      "dev-report not official test",
+      "one training seed",
+      "Answer EM/F1 not joint/supporting fact",
+      "no Base/decompose ablation"
+    ]
+  }
+}

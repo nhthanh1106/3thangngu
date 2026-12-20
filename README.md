@@ -53,3 +53,10 @@ Trong mẫu này, KPR bằng BGE ở Recall@10 nhưng thấp hơn ở các metri
 Notebook, checkpoint DeBERTa-v3-large và hướng dẫn tái lập bài fact-grounding được lưu trong [`fact_grounding_reproduction/`](fact_grounding_reproduction/). Xem [README hướng dẫn](fact_grounding_reproduction/README.md) để biết dữ liệu, kết quả, giới hạn và cách lấy checkpoint qua Git LFS.
 
 Một lượt Kaggle **riêng** trên tài khoản `hungluongduc` đã chạy đủ ba epoch và đạt MuSiQue dev F1 = 0,7936 ở checkpoint epoch 2, so với 0,785 trong paper. Xem [báo cáo kết quả và các khác biệt về protocol](reports/fact-grounding-gap-deberta-musique-kaggle-results.md). Checkpoint của lượt này nằm ở output Kaggle stage 1, không phải checkpoint trong `fact_grounding_reproduction/`.
+
+
+## FLAN-T5-Large: MuSiQue và HotpotQA
+
+Đã fine-tune độc lập toàn bộ MuSiQue **19.938 mẫu × 3 epoch** và HotpotQA **90.447 mẫu × 1 epoch**. Trên held-out dev-report, Answer F1 tăng **21,85% → 27,72%** và **53,91% → 65,58%**; CE giảm ở cả hai bộ. Xem [báo cáo đầy đủ, cấu hình, thời gian/token/VRAM, khoảng tin cậy và bằng chứng Kaggle](reports/flan-t5-large-20261220/README.md), [CSV](reports/flan-t5-large-20261220/results.csv) và [JSON quan sát](reports/flan-t5-large-20261220/results_observed.json).
+
+Đây là dev-report, không phải official test; kết quả được quan sát từ Kaggle, chưa tải toàn bộ raw output về local để xác minh độc lập. 2Wiki và ablation decompose/Base–Large chưa hoàn thành trong phần này.

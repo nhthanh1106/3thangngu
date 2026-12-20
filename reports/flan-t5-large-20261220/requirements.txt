@@ -1,0 +1,12 @@
+# Use Kaggle's installed torch; capture the exact CUDA build in each run.
+torch>=2.4,<3
+transformers==4.45.2
+tokenizers==0.20.3
+huggingface-hub==0.34.5
+sentencepiece==0.2.1
+numpy>=1.26,<3
+pyarrow>=17,<24
+gdown==5.2.0
+ujson==5.11.0
+matplotlib>=3.8,<4
+# Install Kaggle CLI in the LOCAL controller environment, not GPU notebooks.

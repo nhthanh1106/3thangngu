@@ -1,0 +1,10 @@
+{
+  "config_hotpotqa_1epoch.json": "57252f9d67b363a5880ade01fede74ae0069076e1c14cc67e97b7fba49d518e7",
+  "config_musique_3epochs.json": "b5d51414a16e588c19e895b728e0dae54b8ea04a68c9ed0b76bc6376888388b2",
+  "hotpotqa_observed_notes.md": "630f91dd5f5241aa391db5fb12303bbeed6161eff052b18e4d35f0e511e096c5",
+  "musique_observed_notes.md": "6f4beedd820c2e9b2fe96fd572284f01d3cfe38cace1e61159207b971bcbd799",
+  "README.md": "74cf92c5d60a968c95dc9b20e5235dddddf012903c6ab0c2366c230f43adf382",
+  "requirements.txt": "05a7caf8fee9c4726af9496778dc7d9c592c4b8d81121976aa48d9eb17b7bda0",
+  "results.csv": "cca4327b8106920d4fe6f4233f1a0528b3ddcc1b2360a474bcaaa32cd4c8e199",
+  "results_observed.json": "c9ecb9657067e456b0cdf90a6e3a79badc1159995d4bcc74aac4a59e650e0fe6"
+}
