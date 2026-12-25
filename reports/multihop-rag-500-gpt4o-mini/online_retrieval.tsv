@@ -1,0 +1,20 @@
+﻿System	MuSiQue				2Wiki				HotpotQA			
+	Recall@2	Recall@5	All@5	Latency (ms/q)	Recall@2	Recall@5	All@5	Latency (ms/q)	Recall@2	Recall@5	All@5	Latency (ms/q)
+Noname RAG												
+No Retrieval												
+Vanilla RAG												
+Graph-Based RAG												
+LightRAG												
+PathRAG												
+HippoRAG	36.77%	50.42%	15.60%	130.81	72.15%	91.30%	80.20%	84.34	72.40%	87.50%	77.60%	135.67
+HippoRAG 2	35.70%	52.22%	18.20%	1981.55	73.45%	91.20%	77.80%	2098.63	76.60%	93.30%	86.80%	2071.93
+MemGraphRAG												
+G3RAG												
+LinearRAG	31.57%	47.32%	11.60%	263.08	64.45%	87.15%	70.00%	121.22	58.70%	83.30%	68.60%	205.16
+Iterative RAG												
+LogicRAG												
+IRCoT												
+Self-Ask	36.00%	50.07%	19.80%	113.72	80.30%	97.15%	94.00%	107.16	81.60%	90.00%	84.40%	85.68
+Hi-Q	36.58%	51.82%	19.00%	309.50	74.45%	90.20%	78.20%	147.09	85.50%	96.10%	92.20%	72.14
+KG-IRAG												
+Our RAG												

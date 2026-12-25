@@ -1,0 +1,20 @@
+﻿System	MuSiQue				2Wiki				HotpotQA			
+	EM	F1	Acc	Latency (s)	EM	F1	Acc	Latency (s)	EM	F1	Acc	Latency (s)
+Noname RAG												
+No Retrieval												
+Vanilla RAG												
+Graph-Based RAG												
+LightRAG												
+PathRAG												
+HippoRAG	18.40%	29.27%	29.80%	3.6159	58.00%	69.57%	77.00%	2.6278	44.60%	59.77%	77.00%	2.5432
+HippoRAG 2	23.40%	35.40%	37.60%	2.6630	63.40%	73.31%	79.00%	2.4432	57.20%	70.53%	81.20%	2.3107
+MemGraphRAG												
+G3RAG												
+LinearRAG	18.00%	28.92%	30.60%	3.8828	56.20%	68.83%	76.00%	2.9276	45.00%	58.90%	74.40%	3.0807
+Iterative RAG												
+LogicRAG												
+IRCoT												
+Self-Ask	18.00%	27.70%	31.80%	7.8828	58.40%	71.21%	78.80%	7.2943	49.60%	64.83%	74.20%	6.3014
+Hi-Q	28.40%	40.62%	44.60%	30.0370	65.00%	74.01%	78.60%	16.7788	66.20%	78.60%	84.00%	5.9402
+KG-IRAG												
+Our RAG												
