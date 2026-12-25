@@ -1,0 +1,16 @@
+﻿System,Benchmark,LLM Call,Token,Time (s),Extraction (s),Graph (s),Notes
+HippoRAG,musique,10041,5757034,2034.4948,1990.2683,44.2265,OpenIE time includes query NER. Calls and tokens exclude query NER.
+HippoRAG,2wiki,6651,3801584,1510.5882,1482.5345,28.0538,OpenIE time includes query NER. Calls and tokens exclude query NER.
+HippoRAG,hotpotqa,9747,5907472,96.6682,43.3588,53.3094,OpenIE time includes query NER. Calls and tokens exclude query NER. Resumed extraction. Time excludes prior attempts.
+HippoRAG 2,musique,10041,5714291,1969.9710,1697.2943,272.6767,OpenIE + graph. Calls reflect cached unique API responses.
+HippoRAG 2,2wiki,6650,3782736,1387.2915,1180.8111,206.4803,OpenIE + graph. Calls reflect cached unique API responses.
+HippoRAG 2,hotpotqa,9735,5809810,312.0116,24.5019,287.5097,OpenIE + graph. Calls reflect cached unique API responses. Resumed extraction. Time excludes prior attempts.
+LinearRAG,musique,0,0,680.6108,,,Local GPU indexing.
+LinearRAG,2wiki,0,0,335.5398,,,Local GPU indexing.
+LinearRAG,hotpotqa,0,0,570.5861,,,Local GPU indexing.
+Self-Ask,musique,0,0,37.0005,,,Shared BGE index used by both Self-Ask and Hi-Q. Count once.
+Self-Ask,2wiki,0,0,23.0988,,,Shared BGE index used by both Self-Ask and Hi-Q. Count once.
+Self-Ask,hotpotqa,0,0,38.6675,,,Shared BGE index used by both Self-Ask and Hi-Q. Count once.
+Hi-Q,musique,0,0,37.0005,,,Shared BGE index used by both Self-Ask and Hi-Q. Count once.
+Hi-Q,2wiki,0,0,23.0988,,,Shared BGE index used by both Self-Ask and Hi-Q. Count once.
+Hi-Q,hotpotqa,0,0,38.6675,,,Shared BGE index used by both Self-Ask and Hi-Q. Count once.
